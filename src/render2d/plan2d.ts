@@ -560,9 +560,6 @@ export class Plan2DRenderer {
 
       // 东墙「未来科创工坊」竖牌
       caption(1752, 400, '未来科创工坊', small ? 10 : 12, '#1d4ba6', true, -Math.PI / 2);
-
-      // 东南空白区指北针
-      this.drawCompass(ctx, 1180, 1085, unit, flipped);
     }
 
     // 6. 两点测距工具叠加层
@@ -586,52 +583,6 @@ export class Plan2DRenderer {
         );
       }
     }
-
-    ctx.restore();
-  }
-
-  private drawCompass(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    z: number,
-    unit: number,
-    flipped: boolean,
-  ): void {
-    ctx.save();
-    ctx.translate(x, z);
-    ctx.scale(unit, unit);
-
-    // 外圈底盘
-    ctx.beginPath();
-    ctx.arc(0, 0, 32, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffffff0';
-    ctx.fill();
-    ctx.strokeStyle = '#c8d7dc';
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-
-    // 北向箭头（随世界坐标指向 -Z）
-    ctx.beginPath();
-    ctx.moveTo(0, -21);
-    ctx.lineTo(7, 4);
-    ctx.lineTo(0, -1);
-    ctx.lineTo(-7, 4);
-    ctx.closePath();
-    ctx.fillStyle = '#1d56b8';
-    ctx.fill();
-
-    // 保持文字始终正向可读
-    ctx.save();
-    if (flipped) ctx.rotate(Math.PI);
-    ctx.font = '700 11px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillStyle = '#173847';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(flipped ? '北 N ↓' : '北 N ↑', 0, 44);
-    ctx.font = '500 10.5px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillStyle = '#5c7582';
-    ctx.fillText(flipped ? '南上俯视' : '上北下南', 0, 60);
-    ctx.restore();
 
     ctx.restore();
   }

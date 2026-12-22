@@ -248,19 +248,9 @@ export class UIController {
       this.roomButtons.set(item.key, btn);
     }
 
-    // Remove existing status/save buttons if re-mounted
+    // Remove existing save button if re-mounted
     document.getElementById('statusPill')?.remove();
     document.getElementById('saveBtn')?.remove();
-
-    const statusPill = document.createElement('button');
-    statusPill.id = 'statusPill';
-    statusPill.type = 'button';
-    statusPill.textContent = '本地自动保存';
-    statusPill.title = '查看当前排布状态';
-    statusPill.addEventListener('click', () => {
-      const count = Object.keys(this.store.rows).length;
-      this.store.toast(`本地自动保存已开启 · 当前排布共 ${count} 件设备与家具`, 2600);
-    });
 
     const saveBtn = document.createElement('button');
     saveBtn.id = 'saveBtn';
@@ -275,7 +265,7 @@ export class UIController {
       }
     });
 
-    this.headerEl.append(statusPill, saveBtn);
+    this.headerEl.append(saveBtn);
   }
 
   private buildTools(): void {
