@@ -381,24 +381,6 @@ export class UIController {
         icon: ICONS.plan,
         onClick: () => this.switchView('平面', { focus: 'all', updateHash: true }),
       },
-      {
-        key: '加工打印区',
-        label: '加工打印区',
-        icon: ICONS.printer,
-        onClick: () => {
-          if (this.store.view === '场内') {
-            this.selectInsidePreset('fab_3dprint', { updateHash: true });
-          } else {
-            this.switchView('加工打印区', { focus: 'fab', updateHash: true });
-          }
-        },
-      },
-      {
-        key: '主实验大厅',
-        label: '主实验大厅',
-        icon: ICONS.hall,
-        onClick: () => this.switchView('主实验大厅', { focus: 'hall', updateHash: true }),
-      },
     ];
 
     for (const def of defs) {
@@ -673,16 +655,10 @@ export class UIController {
       undoBtn.disabled = this.store.history.length === 0;
     }
 
-    // Bottom dark capsule nav states
+    // Bottom dark capsule nav states (mobile)
     this.navButtons.get('3D 全景')?.classList.toggle('on', this.store.view === '3D 全景');
     this.navButtons.get('场内')?.classList.toggle('on', this.store.view === '场内');
     this.navButtons.get('平面')?.classList.toggle('on', this.store.view === '平面');
-    this.navButtons
-      .get('加工打印区')
-      ?.classList.toggle('on', this.store.view === '加工打印区');
-    this.navButtons
-      .get('主实验大厅')
-      ?.classList.toggle('on', this.store.view === '主实验大厅');
 
     // Indoor camera preset bar (visible ONLY when view === '场内')
     const inInside = this.store.view === '场内';

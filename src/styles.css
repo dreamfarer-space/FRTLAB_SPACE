@@ -128,13 +128,31 @@ header button,
 }
 
 .brand {
-  gap: 11px;
+  gap: 10px;
   margin-right: auto;
 }
 
-.brand b {
-  font-size: 17px;
-  letter-spacing: 0.04em;
+.brandTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.15;
+  gap: 2px;
+}
+
+.brandTitle b {
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  color: #162742;
+}
+
+.brandTitle span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #465d78;
 }
 
 .sig {
@@ -306,7 +324,7 @@ html[data-inside="true"] #roomdesc {
 /* 右下缩放组 */
 #zoomDock {
   right: 22px;
-  bottom: calc(var(--foot) + 79px);
+  bottom: var(--foot);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -327,9 +345,9 @@ html[data-inside="true"] #roomdesc {
   border-radius: 1px 1px 9px 9px;
 }
 
-/* 底部深色胶囊导航 */
+/* 底部深色胶囊导航（桌面端隐藏，移动端显示） */
 #nav {
-  display: flex;
+  display: none;
   bottom: var(--foot);
   left: 50%;
   max-width: calc(100vw - 22px);
@@ -364,14 +382,14 @@ html[data-inside="true"] #roomdesc {
 
 /* 场内视角快捷切换条（仅场内模式显示） */
 #insideBar {
-  bottom: calc(var(--foot) + 72px);
+  bottom: var(--foot);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   gap: 3px;
-  padding: 4px;
+  padding: 5px;
   border-radius: 12px;
-  max-width: calc(100vw - 120px);
+  max-width: calc(100vw - 140px);
   overflow-x: auto;
   scrollbar-width: none;
   background: #ffffffef;
@@ -393,7 +411,7 @@ html[data-inside="true"] #roomdesc {
 /* 底部图例 */
 #legend {
   position: fixed;
-  bottom: calc(var(--foot) + 82px);
+  bottom: calc(var(--foot) + 6px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -722,32 +740,54 @@ body:has(#info:not(:empty)) #zoomDock {
   header {
     padding: 0 12px;
     height: 58px;
-    gap: 7px;
+    gap: 8px;
   }
-  .brand b {
-    font-size: 14.5px;
+  .sig {
+    width: 34px;
+    height: 34px;
   }
-  #rooms {
+  .sig img {
+    width: 32px;
+    height: 32px;
+  }
+  .brandTitle b {
+    font-size: 14px;
+  }
+  .brandTitle span {
+    font-size: 11px;
+  }
+  #rooms,
+  #statusPill {
     display: none;
+  }
+  #saveBtn {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    gap: 5px;
   }
   #tools {
     left: 50%;
-    top: 70px;
+    top: 68px;
     transform: translateX(-50%);
-    width: max-content;
-    max-width: 96vw;
+    width: calc(100vw - 16px);
+    max-width: 420px;
     flex-direction: row;
+    justify-content: space-between;
     padding: 4px;
     gap: 2px;
   }
   #tools button {
-    width: min(12vw, 48px);
+    flex: 1;
+    width: auto;
+    min-width: 0;
     min-height: 42px;
-    padding: 4px 0;
+    padding: 4px 2px;
     font-size: 10px;
   }
   #nav {
-    width: min(calc(100vw - 16px), 560px);
+    display: flex;
+    width: min(calc(100vw - 20px), 360px);
     justify-content: space-around;
     padding: 5px;
   }
@@ -756,8 +796,12 @@ body:has(#info:not(:empty)) #zoomDock {
     min-width: 0;
     flex-direction: column;
     gap: 3px;
-    font-size: 10.5px;
-    padding: 7px 2px;
+    font-size: 11px;
+    padding: 7px 4px;
+  }
+  #zoomDock {
+    right: 12px;
+    bottom: calc(var(--foot) + 76px);
   }
   #legend {
     display: none;
@@ -771,7 +815,7 @@ body:has(#info:not(:empty)) #zoomDock {
     padding: 15px;
   }
   #insideBar {
-    bottom: calc(var(--foot) + 68px);
+    bottom: calc(var(--foot) + 70px);
     max-width: calc(100vw - 20px);
   }
 }
