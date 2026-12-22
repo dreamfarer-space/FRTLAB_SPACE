@@ -1185,32 +1185,36 @@ export class UIController {
     this.infoEl.appendChild(this.createCloseButton(true));
 
     const titleEl = document.createElement('b');
-    titleEl.textContent = '保存与导出排布';
+    titleEl.textContent = '保存与导出';
     this.infoEl.appendChild(titleEl);
 
-    const summaryEl = document.createElement('p');
+    const summaryEl = document.createElement('div');
     summaryEl.id = 'saveSummary';
+    summaryEl.className = 'saveMeta';
     this.infoEl.appendChild(summaryEl);
 
-    const row = document.createElement('div');
-    row.className = 'row';
+    const wrap = document.createElement('div');
+    wrap.className = 'savePanel';
 
-    const btnJson = document.createElement('button');
-    btnJson.type = 'button';
-    btnJson.textContent = '导出 JSON';
-    btnJson.addEventListener('click', () => {
-      const data = this.store.buildExportData();
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: 'application/json;charset=utf-8',
-      });
-      downloadBlob(blob, 'frtlab-排布.json');
-      this.store.toast('已导出 frtlab-排布.json');
-    });
+    const iconHtml =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+    const iconImg =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>';
+    const iconJson =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v3a2 2 0 0 1-1.5 2A2 2 0 0 1 4 13v3a2 2 0 0 0 2 2h2m8-14h2a2 2 0 0 1 2 2v3a2 2 0 0 0 1.5 2A2 2 0 0 0 20 13v3a2 2 0 0 1-2 2h-2"/></svg>';
+    const iconUpload =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+    const iconReset =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 9m0-5v5h5"/></svg>';
 
+    // 1. Primary Hero CTA: Download Standalone Interactive HTML
     const btnHtml = document.createElement('button');
     btnHtml.type = 'button';
-    btnHtml.dataset.act = 'apply';
-    btnHtml.textContent = '下载交互网页';
+    btnHtml.className = 'savePrimary';
+    btnHtml.innerHTML =
+      `<span class="saveIcon">${iconHtml}</span>` +
+      `<span class="saveText"><strong>下载交互网页</strong><small>内嵌当前排布，离线打开与分享</small></span>` +
+      `<span class="saveBadge">HTML</span>`;
     btnHtml.addEventListener('click', () => {
       const jsonText = JSON.stringify(this.store.buildExportData()).replace(/</g, '\\u003c');
       const pattern = /(<script\b[^>]*\bid=["']layout["'][^>]*>)[\s\S]*?(<\/script>)/i;
@@ -1222,30 +1226,20 @@ export class UIController {
         : this.initialPageHtml;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       downloadBlob(blob, 'frtlab-交互排布.html');
-      this.store.toast('已下载 frtlab-交互排布.html（内嵌当前排布）', 3000);
+      this.store.toast('已下载 frtlab-交互排布.html', 2800);
     });
 
-    const btnImport = document.createElement('button');
-    btnImport.type = 'button';
-    btnImport.textContent = '导入排布';
-    btnImport.addEventListener('click', () => {
-      const picker = document.createElement('input');
-      picker.type = 'file';
-      picker.accept = '.json,.html,application/json,text/html';
-      picker.addEventListener('change', async () => {
-        const file = picker.files?.[0];
-        if (!file) return;
-        const text = await file.text();
-        if (this.store.importFromText(text)) {
-          this.refreshSavePanelSummary();
-        }
-      });
-      picker.click();
-    });
+    // 2. Symmetric 2-Column Grid: Save PNG & Export JSON
+    const grid = document.createElement('div');
+    grid.className = 'saveGrid';
 
     const btnPng = document.createElement('button');
     btnPng.type = 'button';
-    btnPng.textContent = '保存视图 PNG';
+    btnPng.className = 'saveTile';
+    btnPng.innerHTML =
+      `<span class="saveIcon">${iconImg}</span>` +
+      `<strong>保存视图</strong>` +
+      `<small>PNG 高清截图</small>`;
     btnPng.addEventListener('click', () => {
       if (this.store.mode === 'plan') {
         this.plan2d.draw();
@@ -1265,23 +1259,66 @@ export class UIController {
       this.store.toast(`已保存 ${filename}`);
     });
 
+    const btnJson = document.createElement('button');
+    btnJson.type = 'button';
+    btnJson.className = 'saveTile';
+    btnJson.innerHTML =
+      `<span class="saveIcon">${iconJson}</span>` +
+      `<strong>导出数据</strong>` +
+      `<small>JSON 排布文件</small>`;
+    btnJson.addEventListener('click', () => {
+      const data = this.store.buildExportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      downloadBlob(blob, 'frtlab-排布.json');
+      this.store.toast('已导出 frtlab-排布.json');
+    });
+
+    grid.append(btnPng, btnJson);
+
+    // 3. Full-width Import Action
+    const btnImport = document.createElement('button');
+    btnImport.type = 'button';
+    btnImport.className = 'saveRowBtn';
+    btnImport.innerHTML =
+      `<span class="saveIcon">${iconUpload}</span>` +
+      `<span class="saveText"><strong>导入排布文件</strong></span>` +
+      `<span class="saveHint">JSON / HTML</span>`;
+    btnImport.addEventListener('click', () => {
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = '.json,.html,application/json,text/html';
+      picker.addEventListener('change', async () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        if (this.store.importFromText(text)) {
+          this.refreshSavePanelSummary();
+        }
+      });
+      picker.click();
+    });
+
+    // 4. Clean Divider + Subtle Reset Action
+    const divider = document.createElement('div');
+    divider.className = 'saveDivider';
+
     const btnReset = document.createElement('button');
     btnReset.type = 'button';
-    btnReset.dataset.act = 'delete';
-    btnReset.textContent = '恢复实景排布';
+    btnReset.className = 'saveResetBtn';
+    btnReset.innerHTML = `${iconReset}<span>恢复实景初始排布</span>`;
     btnReset.addEventListener('click', () => {
       this.store.resetToInitial();
       this.refreshSavePanelSummary();
     });
 
-    row.append(btnJson, btnHtml, btnImport, btnPng, btnReset);
-    this.infoEl.appendChild(row);
+    const footnote = document.createElement('div');
+    footnote.className = 'saveFootnote';
+    footnote.textContent = '修改自动暂存于当前浏览器，导出后可跨设备恢复';
 
-    const noteEl = document.createElement('div');
-    noteEl.className = 'noteBlock';
-    noteEl.textContent =
-      '所有修改均实时自动保存于本机浏览器。下载的交互网页已内嵌当前 JSON 排布，可直接分享或再次导入还原。';
-    this.infoEl.appendChild(noteEl);
+    wrap.append(btnHtml, grid, btnImport, divider, btnReset, footnote);
+    this.infoEl.appendChild(wrap);
 
     this.refreshSavePanelSummary();
     this.syncChrome();
@@ -1291,7 +1328,7 @@ export class UIController {
     const summaryEl = this.infoEl.querySelector<HTMLElement>('#saveSummary');
     if (!summaryEl) return;
     const count = Object.keys(this.store.rows).length;
-    summaryEl.textContent = `当前视图：${this.store.view} · 已排布 ${count} 件设备与家具`;
+    summaryEl.textContent = `${this.store.view} · 共 ${count} 件设备`;
   }
 
   dispose(): void {
